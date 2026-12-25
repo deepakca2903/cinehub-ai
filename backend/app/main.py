@@ -10,7 +10,11 @@ Configures:
 """
 
 from contextlib import asynccontextmanager
+from collections import deque
 import logging
+from math import ceil
+from threading import Lock
+from time import monotonic
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -46,6 +50,18 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+AUTH_RATE_LIMITS = {
+    "/api/auth/login": (10, 60),
+    "/api/auth/register": (8, 3600),
+    "/api/auth/forgot-password": (5, 600),
+    "/api/auth/resend-otp": (5, 600),
+    "/api/auth/verify-email": (10, 300),
+    "/api/auth/reset-password": (10, 300),
+}
+_request_windows: dict[tuple[str, str], tuple[deque[float], float]] = {}
+_request_windows_lock = Lock()
+_request_counter = 0
+
 
 def record_system_error(request: Request, status_code: int, error_type: str) -> None:
     """Store minimal operational metadata without request data or secrets."""
@@ -79,6 +95,7 @@ async def lifespan(_app: FastAPI):
                 "Health endpoints remain available for diagnostics.",
                 exc,
             )
+    logger.info("OTP email provider configuration: %s", settings.email_provider_status)
     yield
 
 
@@ -105,6 +122,54 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def production_request_guardrails(request: Request, call_next):
+    """Apply basic per-IP auth limits and safe browser response headers."""
+    global _request_counter
+    response = None
+    policy = AUTH_RATE_LIMITS.get(request.url.path) if request.method == "POST" else None
+    if policy:
+        max_requests, window_seconds = policy
+        client_ip = request.client.host if request.client else "unknown"
+        key = (client_ip, request.url.path)
+        now = monotonic()
+        with _request_windows_lock:
+            _request_counter += 1
+            if _request_counter % 1000 == 0:
+                stale_before = now - 3600
+                for old_key, (_, last_seen) in list(_request_windows.items()):
+                    if last_seen < stale_before:
+                        _request_windows.pop(old_key, None)
+            timestamps, _last_seen = _request_windows.get(key, (deque(), now))
+            while timestamps and timestamps[0] <= now - window_seconds:
+                timestamps.popleft()
+            if len(timestamps) >= max_requests:
+                retry_after = max(1, ceil(window_seconds - (now - timestamps[0])))
+                response = JSONResponse(
+                    status_code=429,
+                    content={
+                        "status": "error",
+                        "error_type": "auth_rate_limited",
+                        "message": "Too many account requests. Wait a little and try again.",
+                    },
+                    headers={"Retry-After": str(retry_after)},
+                )
+            else:
+                timestamps.append(now)
+                _request_windows[key] = (timestamps, now)
+
+    if response is None:
+        response = await call_next(request)
+
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if request.url.scheme == "https":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return response
 
 
 @app.exception_handler(SecurityConfigError)

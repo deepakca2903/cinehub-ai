@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  Activity, AlertTriangle, BarChart3, CheckCircle2, Film, RefreshCw,
+  Activity, AlertTriangle, BarChart3, CheckCircle2, Film, MailCheck, RefreshCw,
   Search, ShieldCheck, Star, Ticket, Users,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -97,6 +97,7 @@ function AdminPage() {
   }
 
   const metrics = overview?.metrics || {}
+  const emailDelivery = overview?.email_delivery
   const maxSignups = Math.max(1, ...(overview?.signup_trend || []).map((item) => item.count))
 
   return (
@@ -112,12 +113,13 @@ function AdminPage() {
 
       {error && <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-rose-400/25 bg-rose-400/[0.07] p-4 text-sm text-rose-200"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
 
-      <section aria-label="Platform metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <section aria-label="Platform metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         <StatCard label="Registered users" value={loading ? '…' : metrics.total_users} detail={`${metrics.new_users_7d ?? 0} joined in the last 7 days`} icon={Users} accent="border-sky-400/20 bg-sky-400/[0.08] text-sky-300" />
         <StatCard label="Verified accounts" value={loading ? '…' : metrics.verified_users} detail={`${metrics.active_users ?? 0} active accounts`} icon={CheckCircle2} accent="border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300" />
         <StatCard label="Bookings" value={loading ? '…' : metrics.total_bookings} detail="All recorded bookings" icon={Ticket} accent="border-violet-400/20 bg-violet-400/[0.08] text-violet-300" />
         <StatCard label="Movie reviews" value={loading ? '…' : metrics.total_reviews} detail={`${metrics.available_movies ?? 0} of ${metrics.total_movies ?? 0} movies available`} icon={Star} accent="border-amber-300/20 bg-amber-300/[0.08] text-amber-200" />
         <StatCard label="Service errors" value={loading ? '…' : metrics.total_errors_24h} detail="Recorded in the last 24 hours" icon={AlertTriangle} accent="border-rose-400/20 bg-rose-400/[0.08] text-rose-300" />
+        <StatCard label="OTP email" value={loading ? '…' : emailDelivery?.configured ? 'Configured' : 'Needs setup'} detail={loading ? 'Checking configuration' : emailDelivery?.provider || 'Provider status unavailable'} icon={MailCheck} accent={emailDelivery?.configured ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300' : 'border-amber-300/20 bg-amber-300/[0.08] text-amber-200'} />
       </section>
 
       <section className="mt-6 grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">

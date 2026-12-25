@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.db.database import get_db
 from app.models.booking import Booking, Showtime
 from app.models.movie import Movie
@@ -20,8 +21,6 @@ router = APIRouter(prefix="/api/admin", tags=["Admin"])
 
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
     """Protect admin operations with the server-configured email allowlist."""
-    from app.core.config import settings
-
     if not settings.is_admin_email(current_user.email):
         raise HTTPException(status_code=403, detail="Administrator access is required.")
     return current_user
@@ -151,6 +150,10 @@ def get_admin_overview(
             "total_bookings": total_bookings,
             "total_reviews": total_reviews,
             "total_errors_24h": total_errors_24h,
+        },
+        "email_delivery": {
+            "configured": settings.email_delivery_ready,
+            "provider": settings.email_provider_status,
         },
         "signup_trend": signup_trend,
         "languages": [{"language": language, "count": int(count)} for language, count in languages],

@@ -22,7 +22,7 @@ def read_root() -> RootResponse:
     return RootResponse(
         app=settings.app_name,
         version=settings.app_version,
-        phase="Phase 6 - Production Ready",
+        phase="Phase 8 - Production Hardening",
         status="running",
         message=(
             "Welcome to CineHub AI API. Visit /docs for interactive API documentation."
@@ -64,3 +64,19 @@ def database_health_check() -> JSONResponse:
     connected, payload = check_database_connection()
     status_code = 200 if connected else 503
     return JSONResponse(status_code=status_code, content=payload)
+
+
+@router.get("/health/ready", tags=["Health"])
+def readiness_check() -> JSONResponse:
+    """Report safe readiness signals for deploy platforms and operators."""
+    connected, _payload = check_database_connection()
+    return JSONResponse(
+        status_code=200 if connected else 503,
+        content={
+            "status": "ready" if connected else "not_ready",
+            "checks": {
+                "database": "ok" if connected else "unavailable",
+                "otp_email": "configured" if settings.email_delivery_ready else "needs_configuration",
+            },
+        },
+    )

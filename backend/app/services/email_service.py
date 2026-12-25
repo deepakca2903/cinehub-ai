@@ -123,8 +123,13 @@ def send_otp_email(recipient_email: str, recipient_name: str, otp_code: str, pur
             )
             response.raise_for_status()
         except httpx.HTTPError as exc:
-            logger.error("Email API delivery failed: %s", type(exc).__name__)
-            raise EmailDeliveryError("Could not send the verification email. Check the email provider configuration.") from exc
+            response = getattr(exc, "response", None)
+            status_code = response.status_code if response is not None else "n/a"
+            logger.error("Email API delivery failed (%s, status %s).", type(exc).__name__, status_code)
+            raise EmailDeliveryError(
+                "The email provider rejected delivery. Check the Resend API key, sender address, and recipient restrictions."
+            ) from exc
+        logger.info("OTP email accepted by Resend for delivery.")
         return
 
     if not settings.smtp_configured:
@@ -146,6 +151,7 @@ def send_otp_email(recipient_email: str, recipient_name: str, otp_code: str, pur
                 server.ehlo()
                 server.login(settings.smtp_email, settings.smtp_app_password)
                 server.send_message(message)
+        logger.info("OTP email accepted by Gmail SMTP for delivery.")
     except smtplib.SMTPAuthenticationError as exc:
         logger.error("SMTP authentication failed for configured account: %s", exc)
         raise EmailDeliveryError(
@@ -154,5 +160,5 @@ def send_otp_email(recipient_email: str, recipient_name: str, otp_code: str, pur
     except (smtplib.SMTPException, OSError) as exc:
         logger.error("Failed to send OTP email via SMTP: %s", exc)
         raise EmailDeliveryError(
-            "Could not send the OTP email through Gmail SMTP. Check your internet connection and SMTP settings."
+            "Could not send through Gmail SMTP. Railway Free/Trial/Hobby blocks SMTP; configure RESEND_API_KEY and EMAIL_FROM for hosted delivery."
         ) from exc

@@ -100,8 +100,10 @@ class Settings:
         # spaces and send the compact 16-character value to SMTP.
         self.smtp_app_password: str | None = "".join(raw_smtp_app_password.split()) or None
         self.smtp_from_name: str = os.getenv("SMTP_FROM_NAME", "CineHub AI")
-        self.resend_api_key: str | None = os.getenv("RESEND_API_KEY") or None
-        self.email_from: str | None = os.getenv("EMAIL_FROM") or None
+        raw_resend_api_key = os.getenv("RESEND_API_KEY", "").strip()
+        raw_email_from = os.getenv("EMAIL_FROM", "").strip()
+        self.resend_api_key: str | None = raw_resend_api_key or None
+        self.email_from: str | None = raw_email_from or None
 
         # Groq AI configuration (must be set in backend/.env — never sent to frontend)
         raw_groq_key = os.getenv("GROQ_API_KEY", "").strip()
@@ -145,6 +147,20 @@ class Settings:
     def smtp_configured(self) -> bool:
         """Return True when required Gmail SMTP credentials are present."""
         return bool(self.smtp_email and self.smtp_app_password)
+
+    @property
+    def email_delivery_ready(self) -> bool:
+        """Return whether a complete transactional email provider is configured."""
+        return bool((self.resend_api_key and self.email_from) or self.smtp_configured)
+
+    @property
+    def email_provider_status(self) -> str:
+        """Describe delivery configuration without exposing sender or credentials."""
+        if self.resend_api_key:
+            return "Resend" if self.email_from else "Resend (sender missing)"
+        if self.smtp_configured:
+            return "Gmail SMTP"
+        return "Not configured"
 
     @property
     def groq_configured(self) -> bool:
