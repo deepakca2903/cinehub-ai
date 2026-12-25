@@ -1,0 +1,11 @@
+**/.env
+**/.env.*
+**/node_modules
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/dist
+.git
+.idea
+backups
