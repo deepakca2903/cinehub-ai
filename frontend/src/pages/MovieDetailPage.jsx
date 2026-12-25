@@ -12,28 +12,32 @@ function MovieDetailPage() {
   const { movieKey = '' } = useParams()
   const catalogMatch = /^catalog-(\d+)$/.exec(movieKey)
   const tmdbMatch = /^tmdb-(\d+)$/.exec(movieKey)
+  const tmdbId = tmdbMatch?.[1] || null
   const catalogMovie = catalogMatch ? getCatalogDetails(catalogMatch[1]) : null
   const [remote, setRemote] = useState({ key: '', movie: null, error: '' })
-  const [saved, setSaved] = useState([])
+  const [saved, setSaved] = useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('cinehub-saved-movies') || '[]')
+      return Array.isArray(stored) ? stored : []
+    } catch {
+      return []
+    }
+  })
 
   useEffect(() => {
     window.scrollTo(0, 0)
-    try {
-      const stored = JSON.parse(localStorage.getItem('cinehub-saved-movies') || '[]')
-      setSaved(Array.isArray(stored) ? stored : [])
-    } catch { setSaved([]) }
   }, [movieKey])
 
   useEffect(() => {
-    if (!tmdbMatch) return
+    if (!tmdbId) return
     let cancelled = false
-    fetchTmdbMovieDetails(tmdbMatch[1]).then((movie) => {
+    fetchTmdbMovieDetails(tmdbId).then((movie) => {
       if (!cancelled) setRemote({ key: movieKey, movie, error: '' })
     }).catch(() => {
       if (!cancelled) setRemote({ key: movieKey, movie: null, error: 'Movie details are currently unavailable. Please try again later.' })
     })
     return () => { cancelled = true }
-  }, [movieKey]) // The route key identifies the TMDB movie.
+  }, [movieKey, tmdbId])
 
   const movie = catalogMovie || (tmdbMatch && remote.key === movieKey ? remote.movie : null)
   const error = tmdbMatch ? (remote.key === movieKey ? remote.error : '') : catalogMovie ? '' : 'Movie not found.'

@@ -40,6 +40,7 @@ function AdminPage() {
   const [query, setQuery] = useState('')
   const [activeQuery, setActiveQuery] = useState('')
   const [offset, setOffset] = useState(0)
+  const [catalogRefresh, setCatalogRefresh] = useState(0)
   const [loading, setLoading] = useState(true)
   const [catalogLoading, setCatalogLoading] = useState(true)
   const [updatingId, setUpdatingId] = useState(null)
@@ -57,26 +58,46 @@ function AdminPage() {
     }
   }, [])
 
-  const loadCatalog = useCallback(async () => {
-    setCatalogLoading(true)
-    try {
-      const data = await fetchAdminCatalog({ q: activeQuery, offset, limit: PAGE_SIZE })
-      setMovies(data.items || [])
-      setMovieTotal(data.total || 0)
-    } catch (err) {
-      setError(err?.response?.data?.detail || 'Could not load the movie catalog.')
-    } finally {
-      setCatalogLoading(false)
-    }
-  }, [activeQuery, offset])
+  useEffect(() => {
+    let cancelled = false
+    fetchAdminOverview()
+      .then((data) => {
+        if (cancelled) return
+        setOverview(data)
+        setError('')
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err?.response?.data?.detail || 'Could not load the admin overview.')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => { cancelled = true }
+  }, [])
 
-  useEffect(() => { loadOverview() }, [loadOverview])
-  useEffect(() => { loadCatalog() }, [loadCatalog])
+  useEffect(() => {
+    let cancelled = false
+    fetchAdminCatalog({ q: activeQuery, offset, limit: PAGE_SIZE })
+      .then((data) => {
+        if (cancelled) return
+        setMovies(data.items || [])
+        setMovieTotal(data.total || 0)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err?.response?.data?.detail || 'Could not load the movie catalog.')
+      })
+      .finally(() => {
+        if (!cancelled) setCatalogLoading(false)
+      })
+    return () => { cancelled = true }
+  }, [activeQuery, offset, catalogRefresh])
 
   const searchMovies = (event) => {
     event.preventDefault()
+    setCatalogLoading(true)
     setOffset(0)
     setActiveQuery(query.trim())
+    setCatalogRefresh((value) => value + 1)
   }
 
   const toggleAvailability = async (movie) => {
@@ -108,7 +129,7 @@ function AdminPage() {
           <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Operations overview</h1>
           <p className="mt-2 text-zinc-400">User activity, platform health signals, and movie catalog controls.</p>
         </div>
-        <button type="button" onClick={() => { setLoading(true); loadOverview(); loadCatalog() }} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"><RefreshCw className="h-4 w-4" /> Refresh dashboard</button>
+        <button type="button" onClick={() => { setLoading(true); setCatalogLoading(true); loadOverview(); setCatalogRefresh((value) => value + 1) }} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm font-semibold text-zinc-200 transition hover:bg-white/10"><RefreshCw className="h-4 w-4" /> Refresh dashboard</button>
       </header>
 
       {error && <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-rose-400/25 bg-rose-400/[0.07] p-4 text-sm text-rose-200"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
@@ -155,7 +176,7 @@ function AdminPage() {
       <section className="mt-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#10121b]">
         <div className="flex flex-col gap-4 border-b border-white/[0.07] p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-semibold text-white">Movie catalog controls</h2><p className="text-sm text-zinc-500">Search the catalog and control whether each movie is visible.</p></div><form onSubmit={searchMovies} className="flex gap-2"><label className="relative"><span className="sr-only">Search movies</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Title, genre, language" className="w-full rounded-xl border border-white/10 bg-black/20 py-2.5 pl-9 pr-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-violet-400/50 sm:w-64" /></label><button className="rounded-xl bg-violet-500 px-4 text-sm font-semibold text-white transition hover:bg-violet-400">Search</button></form></div>
         <div className="overflow-x-auto">{catalogLoading ? <p className="p-8 text-center text-sm text-zinc-500">Loading movie catalog…</p> : <table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-white/[0.025] text-xs uppercase tracking-wide text-zinc-500"><tr><th className="px-5 py-3 font-medium">Movie</th><th className="px-4 py-3 font-medium">Language</th><th className="px-4 py-3 font-medium">Genre</th><th className="px-4 py-3 font-medium">Rating</th><th className="px-5 py-3 text-right font-medium">Availability</th></tr></thead><tbody className="divide-y divide-white/[0.06]">{movies.map((movie) => <tr key={movie.id} className="hover:bg-white/[0.025]"><td className="px-5 py-3"><p className="font-medium text-zinc-200">{movie.title}</p><p className="text-xs text-zinc-600">{movie.release_year || 'Year unknown'}</p></td><td className="px-4 py-3 text-zinc-400">{movie.language || '—'}</td><td className="px-4 py-3 text-zinc-400">{movie.genre || '—'}</td><td className="px-4 py-3 text-amber-200">{movie.rating ? `★ ${movie.rating}` : '—'}</td><td className="px-5 py-3 text-right"><button type="button" disabled={updatingId === movie.id} onClick={() => toggleAvailability(movie)} aria-label={`${movie.is_available ? 'Hide' : 'Show'} ${movie.title}`} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${movie.is_available ? 'bg-emerald-400/10 text-emerald-300 hover:bg-rose-400/10 hover:text-rose-200' : 'bg-zinc-700/60 text-zinc-300 hover:bg-emerald-400/10 hover:text-emerald-200'}`}>{updatingId === movie.id ? 'Saving…' : movie.is_available ? 'Visible' : 'Hidden'}</button></td></tr>)}</tbody></table>}{!catalogLoading && movies.length === 0 && <p className="p-8 text-center text-sm text-zinc-500">No movies match this search.</p>}</div>
-        <div className="flex items-center justify-between border-t border-white/[0.07] px-5 py-3 text-xs text-zinc-500"><span>{movieTotal} movie records</span><div className="flex gap-2"><button type="button" disabled={offset === 0 || catalogLoading} onClick={() => setOffset((value) => Math.max(0, value - PAGE_SIZE))} className="rounded-lg border border-white/10 px-3 py-1.5 disabled:opacity-40">Previous</button><button type="button" disabled={offset + PAGE_SIZE >= movieTotal || catalogLoading} onClick={() => setOffset((value) => value + PAGE_SIZE)} className="rounded-lg border border-white/10 px-3 py-1.5 disabled:opacity-40">Next</button></div></div>
+        <div className="flex items-center justify-between border-t border-white/[0.07] px-5 py-3 text-xs text-zinc-500"><span>{movieTotal} movie records</span><div className="flex gap-2"><button type="button" disabled={offset === 0 || catalogLoading} onClick={() => { setCatalogLoading(true); setOffset((value) => Math.max(0, value - PAGE_SIZE)) }} className="rounded-lg border border-white/10 px-3 py-1.5 disabled:opacity-40">Previous</button><button type="button" disabled={offset + PAGE_SIZE >= movieTotal || catalogLoading} onClick={() => { setCatalogLoading(true); setOffset((value) => value + PAGE_SIZE) }} className="rounded-lg border border-white/10 px-3 py-1.5 disabled:opacity-40">Next</button></div></div>
       </section>
       <p className="mt-4 text-right text-xs text-zinc-600">Data refreshed from the application database · {overview?.generated_at ? formatDate(overview.generated_at) : '—'}</p>
     </main>

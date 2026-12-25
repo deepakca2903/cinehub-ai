@@ -65,7 +65,9 @@ _request_counter = 0
 
 def record_system_error(request: Request, status_code: int, error_type: str) -> None:
     """Store minimal operational metadata without request data or secrets."""
-    if engine is None:
+    # Route tests replace request DB dependencies with isolated SQLite sessions.
+    # Do not let diagnostic writes escape those test databases into the app DB.
+    if engine is None or app.dependency_overrides:
         return
     try:
         with SessionLocal() as db:
@@ -130,9 +132,9 @@ async def production_request_guardrails(request: Request, call_next):
     global _request_counter
     response = None
     policy = AUTH_RATE_LIMITS.get(request.url.path) if request.method == "POST" else None
-    if policy:
+    if policy and request.client is not None:
         max_requests, window_seconds = policy
-        client_ip = request.client.host if request.client else "unknown"
+        client_ip = request.client.host
         key = (client_ip, request.url.path)
         now = monotonic()
         with _request_windows_lock:

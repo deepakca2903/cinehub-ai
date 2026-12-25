@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Clock, Heart, Info, Sparkles, Star } from 'lucide-react'
 
@@ -104,10 +104,8 @@ function MovieCard({
   onSave,
   saved = false,
 }) {
-  const [posterFailed, setPosterFailed] = useState(false)
-  useEffect(() => {
-    setPosterFailed(false)
-  }, [movie.poster_url])
+  const [failedPosterUrl, setFailedPosterUrl] = useState(null)
+  const posterFailed = Boolean(movie.poster_url && failedPosterUrl === movie.poster_url)
   const palette = movie.palette || DEFAULT_PALETTE
   const displayGenre = movie.genre || 'Genre not listed'
   const displayYear = movie.year ?? movie.release_year ?? null
@@ -136,7 +134,7 @@ function MovieCard({
             alt={movie.title}
             className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
             loading="lazy"
-            onError={() => setPosterFailed(true)}
+            onError={() => setFailedPosterUrl(movie.poster_url)}
           />
         ) : (
           <>
