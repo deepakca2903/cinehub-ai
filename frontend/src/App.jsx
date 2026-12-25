@@ -9,6 +9,7 @@ import BookingsPage from './pages/BookingsPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
+import MoviesPage from './pages/MoviesPage'
 import ProfilePage from './pages/ProfilePage'
 import ReviewsPage from './pages/ReviewsPage'
 import RegisterPage from './pages/RegisterPage'
@@ -24,6 +25,7 @@ function App() {
             <Routes>
               {/* Phase 1 Landing Page */}
               <Route path="/" element={<HomePage />} />
+              <Route path="/movies" element={<MoviesPage />} />
 
               {/* Authentication Routes */}
               <Route path="/register" element={<RegisterPage />} />

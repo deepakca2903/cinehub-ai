@@ -1,8 +1,8 @@
-import { ArrowDown, Search, Sparkles, X } from 'lucide-react'
+import { ArrowRight, Search, Sparkles, X } from 'lucide-react'
 
 const QUICK_TAGS = ['Hindi', 'Telugu', 'Tamil', 'Kannada', 'Malayalam']
 
-function HeroSection({ searchQuery, onSearchChange, onSearchSubmit }) {
+function HeroSection({ searchQuery, onSearchChange, onSearchSubmit, onQuickSearch }) {
   return (
     <section className="relative overflow-hidden border-b border-white/[0.06] bg-[#07080d]">
       {/* Cinematic layered backdrop (projector beam, ambient glow & subtle grain) */}
@@ -91,8 +91,8 @@ function HeroSection({ searchQuery, onSearchChange, onSearchSubmit }) {
               type="submit"
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-500 px-6 py-3.5 text-sm font-semibold text-zinc-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110 active:scale-[0.98]"
             >
-              Explore
-              <ArrowDown className="h-4 w-4" />
+              {searchQuery.trim() ? 'Search' : 'Explore movies'}
+              <ArrowRight className="h-4 w-4" />
             </button>
           </form>
 
@@ -103,7 +103,7 @@ function HeroSection({ searchQuery, onSearchChange, onSearchSubmit }) {
               <button
                 key={tag}
                 type="button"
-                onClick={() => onSearchChange(tag)}
+                onClick={() => onQuickSearch ? onQuickSearch(tag) : onSearchChange(tag)}
                 className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-zinc-300 transition hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-200"
               >
                 {tag}

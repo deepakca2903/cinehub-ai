@@ -1,74 +1,23 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import { ArrowRight, Film, MessageSquareText, Sparkles, Ticket } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 import HeroSection from '../components/HeroSection'
-import MovieGrid from '../components/MovieGrid'
-import { getBundledPoster, MOVIE_COLLECTIONS } from '../data/sampleMovies'
-import { fetchLanguageMovieCollection } from '../services/api'
+
+const features = [
+  { title: 'Explore Movies', description: 'Browse movie collections by language and genre.', to: '/movies', icon: Film },
+  { title: 'AI Assistant', description: 'Discover films and ask questions about cinema.', to: '/ai-assistant', icon: Sparkles },
+  { title: 'Movie Reviews', description: 'Read and share audience opinions.', to: '/reviews', icon: MessageSquareText },
+  { title: 'My Bookings', description: 'View your tickets and seat bookings.', to: '/bookings', icon: Ticket },
+]
 
 function HomePage() {
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedGenre, setSelectedGenre] = useState('All')
-  const [selectedCollectionId, setSelectedCollectionId] = useState('imdb')
-  const [collections, setCollections] = useState(MOVIE_COLLECTIONS)
-  const [collectionLoading, setCollectionLoading] = useState(false)
-  const [collectionNotice, setCollectionNotice] = useState('')
-  const selectedCollection = collections.find((item) => item.id === selectedCollectionId) || collections[0]
-
-  const filteredMovies = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase()
-    return selectedCollection.movies.filter((movie) => {
-      const matchesGenre =
-        selectedGenre === 'All' || movie.genre === selectedGenre
-      const matchesQuery =
-        !query ||
-        movie.title.toLowerCase().includes(query) ||
-        movie.genre.toLowerCase().includes(query) ||
-        movie.language.toLowerCase().includes(query) ||
-        String(movie.year).includes(query)
-      return matchesGenre && matchesQuery
-    })
-  }, [searchQuery, selectedGenre, selectedCollection])
+  const navigate = useNavigate()
 
   const handleSearchSubmit = (event) => {
     event.preventDefault()
-    const moviesSection = document.getElementById('movies')
-    if (moviesSection) {
-      moviesSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }
-
-  const handleResetFilters = () => {
-    setSearchQuery('')
-    setSelectedGenre('All')
-  }
-
-  const handleCollectionChange = async (id) => {
-    setSelectedCollectionId(id)
-    setSelectedGenre('All')
-    setCollectionNotice('')
-    const target = collections.find((item) => item.id === id)
-    if (!target || id === 'imdb' || target.movies.length >= 50) return
-
-    setCollectionLoading(true)
-    try {
-      const result = await fetchLanguageMovieCollection(id === 'kannada' ? 'kn' : id === 'telugu' ? 'te' : id === 'tamil' ? 'ta' : id === 'malayalam' ? 'ml' : 'en')
-      const movies = result.movies.map((movie, index) => ({
-        ...movie,
-        poster_url: getBundledPoster(movie.title, movie.year ?? movie.release_year) || movie.poster_url,
-        collection: target.label,
-        badge: `${target.label} Pick`,
-        palette: target.movies[index % target.movies.length]?.palette,
-        motif: target.movies[index % target.movies.length]?.motif,
-      }))
-      setCollections((current) => current.map((item) => item.id === id ? { ...item, movies } : item))
-      setCollectionNotice(`Loaded ${movies.length} poster-backed ${target.label} movies from TMDB.`)
-    } catch (error) {
-      const detail = error?.response?.data?.detail
-      setCollectionNotice(detail?.includes('TMDB_API_KEY')
-        ? 'To load 50 movies with posters in every language, add TMDB_API_KEY to backend/.env and restart FastAPI. The current curated titles stay available below.'
-        : detail || 'Could not load the full collection from TMDB. The current curated titles stay available below.')
-    } finally {
-      setCollectionLoading(false)
-    }
+    const query = searchQuery.trim()
+    navigate(query ? `/movies?q=${encodeURIComponent(query)}` : '/movies')
   }
 
   return (
@@ -77,19 +26,24 @@ function HomePage() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onSearchSubmit={handleSearchSubmit}
+        onQuickSearch={(tag) => navigate(`/movies?q=${encodeURIComponent(tag)}`)}
       />
-      <MovieGrid
-        collections={collections}
-        selectedCollectionId={selectedCollectionId}
-        onCollectionChange={handleCollectionChange}
-        movies={filteredMovies}
-        searchQuery={searchQuery}
-        selectedGenre={selectedGenre}
-        onGenreChange={setSelectedGenre}
-        onResetFilters={handleResetFilters}
-        collectionLoading={collectionLoading}
-        collectionNotice={collectionNotice}
-      />
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400">Discover CineHub</p>
+        <h2 className="mt-2 font-display text-3xl font-bold text-white">Explore the hub</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map(({ title, description, to, icon: Icon }) => (
+            <Link key={to} to={to} className="group rounded-2xl border border-white/10 bg-[#10131e] p-5 transition hover:border-amber-400/40 hover:bg-[#171a25]">
+              <Icon className="h-6 w-6 text-amber-400" />
+              <h3 className="mt-4 font-display text-lg font-semibold text-white">{title}</h3>
+              <p className="mt-2 text-sm text-zinc-400">{description}</p>
+              <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-amber-300">
+                Open <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </>
   )
 }

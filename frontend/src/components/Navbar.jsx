@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
   Clapperboard,
   Film,
@@ -17,7 +17,7 @@ import { useAuth } from '../context/AuthContext'
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/', icon: Home, type: 'route' },
-  { label: 'Movies', to: '/#movies', icon: Film, type: 'hash' },
+  { label: 'Movies', to: '/movies', icon: Film, type: 'route' },
   { label: 'AI Assistant', to: '/ai-assistant', icon: Sparkles, type: 'route' },
   { label: 'Reviews', to: '/reviews', icon: MessageSquareText, type: 'route' },
   { label: 'My Bookings', to: '/bookings', icon: Ticket, type: 'route' },
@@ -25,20 +25,8 @@ const NAV_ITEMS = [
 
 function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const location = useLocation()
   const navigate = useNavigate()
   const { isAuthenticated, user, logout } = useAuth()
-
-  const handleMoviesClick = (event) => {
-    setMobileOpen(false)
-    if (location.pathname === '/') {
-      event.preventDefault()
-      const el = document.getElementById('movies')
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
-    }
-  }
 
   const handleLogout = () => {
     setMobileOpen(false)
@@ -77,20 +65,6 @@ function Navbar() {
         <div className="hidden items-center gap-1 md:flex">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
-            if (item.type === 'hash') {
-              return (
-                <a
-                  key={item.label}
-                  href={item.to}
-                  onClick={handleMoviesClick}
-                  className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
-                >
-                  <Icon className="h-4 w-4 text-zinc-400" />
-                  {item.label}
-                </a>
-              )
-            }
-
             return (
               <NavLink
                 key={item.label}
@@ -177,20 +151,6 @@ function Navbar() {
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon
-              if (item.type === 'hash') {
-                return (
-                  <a
-                    key={item.label}
-                    href={item.to}
-                    onClick={handleMoviesClick}
-                    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white"
-                  >
-                    <Icon className="h-4 w-4 text-zinc-400" />
-                    {item.label}
-                  </a>
-                )
-              }
-
               return (
                 <NavLink
                   key={item.label}

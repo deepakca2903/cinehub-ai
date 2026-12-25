@@ -16,9 +16,9 @@ function Footer() {
           <Link to="/" className="transition hover:text-zinc-200">
             Home
           </Link>
-          <a href="/#movies" className="transition hover:text-zinc-200">
+          <Link to="/movies" className="transition hover:text-zinc-200">
             Movies
-          </a>
+          </Link>
           <Link to="/ai-assistant" className="transition hover:text-zinc-200">
             AI Assistant
           </Link>
