@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import HeroSection from '../components/HeroSection'
 import MovieGrid from '../components/MovieGrid'
-import { MOVIE_COLLECTIONS } from '../data/sampleMovies'
+import { getBundledPoster, MOVIE_COLLECTIONS } from '../data/sampleMovies'
 import { fetchLanguageMovieCollection } from '../services/api'
 
 function HomePage() {
@@ -53,6 +53,7 @@ function HomePage() {
       const result = await fetchLanguageMovieCollection(id === 'kannada' ? 'kn' : id === 'telugu' ? 'te' : id === 'tamil' ? 'ta' : id === 'malayalam' ? 'ml' : 'en')
       const movies = result.movies.map((movie, index) => ({
         ...movie,
+        poster_url: getBundledPoster(movie.title, movie.year ?? movie.release_year) || movie.poster_url,
         collection: target.label,
         badge: `${target.label} Pick`,
         palette: target.movies[index % target.movies.length]?.palette,

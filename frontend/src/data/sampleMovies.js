@@ -160,7 +160,7 @@ const toMovies = (rows, collection, badgePrefix, idOffset) => rows.map(
     genre,
     language,
     rating,
-    poster_url,
+    poster_url: `/posters/${idOffset + index + 1}.jpg`,
     collection,
     badge: badgePrefix === 'IMDb' ? `IMDb #${index + 1}` : badgePrefix,
     palette: PALETTES[(idOffset + index) % PALETTES.length],
@@ -178,6 +178,12 @@ export const MOVIE_COLLECTIONS = [
 ]
 
 export const SAMPLE_MOVIES = MOVIE_COLLECTIONS.flatMap((collection) => collection.movies)
+
+// Keep bundled artwork available when a language collection is refreshed.
+export function getBundledPoster(title, year) {
+  const normalize = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+  return SAMPLE_MOVIES.find((movie) => normalize(movie.title) === normalize(title) && Number(movie.year) === Number(year))?.poster_url
+}
 
 export const MOVIE_GENRES = [
   'All',
