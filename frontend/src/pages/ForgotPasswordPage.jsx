@@ -166,6 +166,12 @@ function ForgotPasswordPage() {
         </div>
       )}
 
+      {step === 'reset' && (
+        <div className="mb-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5 text-xs leading-relaxed text-zinc-400">
+          Check the inbox, Spam, and Promotions folders for <span className="font-medium text-zinc-200">{email.trim()}</span>. For account privacy, this page shows the same confirmation when an email is not registered; in that case, no OTP is sent. If the address is correct and registered but no message arrives, the hosted backend’s SMTP settings need checking.
+        </div>
+      )}
+
       {step === 'request' ? (
         <form onSubmit={handleRequestOtp} className="space-y-4">
           <div>

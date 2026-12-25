@@ -93,8 +93,12 @@ class Settings:
         # Gmail SMTP configuration (must be set in backend/.env)
         self.smtp_host: str = os.getenv("SMTP_HOST", "smtp.gmail.com")
         self.smtp_port: int = _parse_int(os.getenv("SMTP_PORT"), 587)
-        self.smtp_email: str | None = os.getenv("SMTP_EMAIL") or None
-        self.smtp_app_password: str | None = os.getenv("SMTP_APP_PASSWORD") or None
+        raw_smtp_email = os.getenv("SMTP_EMAIL", "").strip()
+        raw_smtp_app_password = os.getenv("SMTP_APP_PASSWORD", "")
+        self.smtp_email: str | None = raw_smtp_email or None
+        # Google displays app passwords in four-character groups. Accept pasted
+        # spaces and send the compact 16-character value to SMTP.
+        self.smtp_app_password: str | None = "".join(raw_smtp_app_password.split()) or None
         self.smtp_from_name: str = os.getenv("SMTP_FROM_NAME", "CineHub AI")
         self.resend_api_key: str | None = os.getenv("RESEND_API_KEY") or None
         self.email_from: str | None = os.getenv("EMAIL_FROM") or None
