@@ -136,6 +136,7 @@ class UserResponse(BaseModel):
     id: int
     name: str
     email: str
+    is_admin: bool = False
     is_verified: bool
     is_active: bool
     created_at: datetime

@@ -154,6 +154,27 @@ export async function fetchCurrentUser() {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Phase 7 Admin Dashboard                                                    */
+/* -------------------------------------------------------------------------- */
+
+export async function fetchAdminOverview() {
+  const response = await api.get('/api/admin/overview')
+  return response.data
+}
+
+export async function fetchAdminCatalog({ q = '', offset = 0, limit = 20 } = {}) {
+  const response = await api.get('/api/admin/catalog', { params: { q, offset, limit } })
+  return response.data
+}
+
+export async function setAdminMovieAvailability(movieId, isAvailable) {
+  const response = await api.patch(`/api/admin/catalog/${movieId}/availability`, {
+    is_available: isAvailable,
+  })
+  return response.data
+}
+
+/* -------------------------------------------------------------------------- */
 /* Groq AI Assistant Endpoints (Phase 3.1 / 3.2)                              */
 /* -------------------------------------------------------------------------- */
 

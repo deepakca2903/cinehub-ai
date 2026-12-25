@@ -57,6 +57,11 @@ class Settings:
         self.app_name: str = os.getenv("APP_NAME", "CineHub AI API")
         self.app_version: str = os.getenv("APP_VERSION", "0.3.1")
         self.debug: bool = _parse_bool(os.getenv("DEBUG"), default=False)
+        self.admin_emails: set[str] = {
+            email.strip().casefold()
+            for email in os.getenv("ADMIN_EMAILS", "").split(",")
+            if email.strip()
+        }
 
         # Database
         self.database_url: str | None = os.getenv("DATABASE_URL") or None
@@ -146,6 +151,10 @@ class Settings:
     def tmdb_configured(self) -> bool:
         """Return True when TMDB_API_KEY is present in backend/.env."""
         return bool(self.tmdb_api_key)
+
+    def is_admin_email(self, email: str) -> bool:
+        """Check whether an account email is explicitly allowlisted as an admin."""
+        return email.strip().casefold() in self.admin_emails
 
 
 settings = Settings()

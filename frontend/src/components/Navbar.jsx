@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
   Clapperboard,
   Film,
+  LayoutDashboard,
   Home,
   LogIn,
   LogOut,
@@ -85,6 +86,11 @@ function Navbar() {
               </NavLink>
             )
           })}
+          {user?.is_admin && (
+            <NavLink to="/admin" className={({ isActive }) => `flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition ${isActive ? 'bg-amber-400/15 text-amber-300' : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white'}`}>
+              <LayoutDashboard className="h-4 w-4" /> Admin
+            </NavLink>
+          )}
         </div>
 
         {/* Desktop auth actions */}
@@ -172,6 +178,11 @@ function Navbar() {
                 </NavLink>
               )
             })}
+            {user?.is_admin && (
+              <NavLink to="/admin" onClick={() => setMobileOpen(false)} className={({ isActive }) => `flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium ${isActive ? 'bg-amber-400/15 text-amber-300' : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white'}`}>
+                <LayoutDashboard className="h-4 w-4" /> Admin dashboard
+              </NavLink>
+            )}
 
             {isAuthenticated ? (
               <>

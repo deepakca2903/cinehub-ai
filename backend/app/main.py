@@ -31,18 +31,37 @@ from app.routes.health import router as health_router
 from app.routes.movies import router as movies_router
 from app.routes.personalization import router as personalization_router
 from app.routes.reviews import router as reviews_router
+from app.routes.admin import router as admin_router
 from app.routes.recommendations import router as recommendations_router
 from app.routes.search import router as search_router
 from app.services.ai_service import AIServiceConfigError, AIServiceError
 from app.services.director_service import seed_curated_directors_and_existing_credits
 from app.services.email_service import EmailDeliveryError
 from app.db.database import SessionLocal
+from app.models.system_event import SystemErrorEvent
 
 logging.basicConfig(
     level=logging.DEBUG if settings.debug else logging.INFO,
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
 )
 logger = logging.getLogger(__name__)
+
+
+def record_system_error(request: Request, status_code: int, error_type: str) -> None:
+    """Store minimal operational metadata without request data or secrets."""
+    if engine is None:
+        return
+    try:
+        with SessionLocal() as db:
+            db.add(SystemErrorEvent(
+                status_code=status_code,
+                error_type=error_type[:80],
+                method=request.method[:10],
+                path=request.url.path[:255],
+            ))
+            db.commit()
+    except Exception:
+        logger.warning("Could not persist an operational error event.", exc_info=True)
 
 
 @asynccontextmanager
@@ -94,6 +113,7 @@ async def security_config_exception_handler(
 ) -> JSONResponse:
     """Return a clear error if required auth secrets are missing from backend/.env."""
     logger.error("Security configuration error: %s", exc)
+    record_system_error(_request, 500, "security_config_error")
     return JSONResponse(
         status_code=500,
         content={
@@ -109,6 +129,7 @@ async def email_delivery_exception_handler(
     _request: Request, exc: EmailDeliveryError
 ) -> JSONResponse:
     """Return a clear 503 error if Gmail SMTP fails to deliver an OTP."""
+    record_system_error(_request, 503, "email_delivery_error")
     return JSONResponse(
         status_code=503,
         content={
@@ -174,6 +195,7 @@ async def sqlalchemy_exception_handler(
 ) -> JSONResponse:
     """Catch unhandled SQLAlchemy errors without leaking sensitive details."""
     logger.error("Unhandled database error: %s", exc)
+    record_system_error(_request, 503, "database_error")
     return JSONResponse(
         status_code=503,
         content={
@@ -188,6 +210,7 @@ async def sqlalchemy_exception_handler(
 async def runtime_exception_handler(_request: Request, exc: RuntimeError) -> JSONResponse:
     """Handle explicit runtime configuration errors cleanly."""
     logger.error("Runtime error: %s", exc)
+    record_system_error(_request, 503, "configuration_error")
     return JSONResponse(
         status_code=503,
         content={
@@ -202,6 +225,7 @@ async def runtime_exception_handler(_request: Request, exc: RuntimeError) -> JSO
 async def global_exception_handler(_request: Request, exc: Exception) -> JSONResponse:
     """Catch-all handler so clients always receive structured JSON errors."""
     logger.exception("Unhandled server error: %s", exc)
+    record_system_error(_request, 500, "internal_server_error")
     return JSONResponse(
         status_code=500,
         content={
@@ -218,6 +242,7 @@ async def ai_config_exception_handler(
 ) -> JSONResponse:
     """Return a clear 503 error if GROQ_API_KEY is missing from backend/.env."""
     logger.error("AI configuration error: %s", exc)
+    record_system_error(_request, 503, "ai_config_error")
     return JSONResponse(
         status_code=503,
         content={
@@ -233,6 +258,8 @@ async def ai_service_exception_handler(
     _request: Request, exc: AIServiceError
 ) -> JSONResponse:
     """Return structured JSON errors for Groq timeouts, rate limits, and outages."""
+    if exc.status_code >= 500:
+        record_system_error(_request, exc.status_code, exc.error_type)
     return JSONResponse(
         status_code=exc.status_code,
         content={
@@ -253,3 +280,4 @@ app.include_router(personalization_router)
 app.include_router(directors_router)
 app.include_router(bookings_router)
 app.include_router(reviews_router)
+app.include_router(admin_router)

@@ -6,6 +6,7 @@ import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import AIAssistantPage from './pages/AIAssistantPage'
+import AdminPage from './pages/AdminPage'
 import BookingsPage from './pages/BookingsPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import HomePage from './pages/HomePage'
@@ -63,6 +64,14 @@ function App() {
                 element={<BookingsPage />}
               />
               <Route path="/reviews" element={<ReviewsPage />} />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute>
+                    <AdminPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="*"
                 element={

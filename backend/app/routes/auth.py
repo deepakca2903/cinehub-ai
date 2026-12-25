@@ -52,6 +52,13 @@ router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
+def user_response(user: User) -> UserResponse:
+    """Serialize a user profile with the server-side admin allowlist flag."""
+    profile = UserResponse.model_validate(user)
+    profile.is_admin = settings.is_admin_email(user.email)
+    return profile
+
+
 def _error_response(status_code: int, error_type: str, message: str) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
@@ -409,7 +416,7 @@ def login_user(payload: LoginRequest, db: Session = Depends(get_db)):
     return TokenResponse(
         access_token=access_token,
         expires_in_seconds=expires_in_seconds,
-        user=UserResponse.model_validate(user),
+        user=user_response(user),
     )
 
 
@@ -496,4 +503,4 @@ def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db))
 @router.get("/me", response_model=UserResponse)
 def get_my_profile(current_user: User = Depends(get_current_user)):
     """Protected endpoint returning the authenticated user's profile."""
-    return UserResponse.model_validate(current_user)
+    return user_response(current_user)
