@@ -4,6 +4,8 @@ from pathlib import Path
 
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
+from starlette.responses import FileResponse
+from starlette.routing import Route
 
 from app.main import app
 
@@ -22,6 +24,14 @@ class WebsiteFiles(StaticFiles):
             raise
 
 
-# The API's root response remains available in the local API entry point.
-app.router.routes[:] = [route for route in app.router.routes if getattr(route, "path", None) != "/"]
-app.mount("/", WebsiteFiles(directory=Path(__file__).resolve().parents[1] / "web", html=True), name="website")
+website_dir = Path(__file__).resolve().parents[1] / "web"
+
+
+async def website_home(_request):
+    return FileResponse(website_dir / "index.html")
+
+
+# The included API router can also define /. Put the website first in the
+# cloud entry point while keeping the local API entry point unchanged.
+app.router.routes.insert(0, Route("/", website_home, methods=["GET", "HEAD"]))
+app.mount("/", WebsiteFiles(directory=website_dir, html=True), name="website")
