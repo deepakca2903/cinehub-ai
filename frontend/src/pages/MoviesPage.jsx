@@ -1,18 +1,38 @@
-import { useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowDownUp, Heart, Search } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import MovieGrid from '../components/MovieGrid'
+import MovieDetailsDialog from '../components/MovieDetailsDialog'
 import { getBundledPoster, MOVIE_COLLECTIONS } from '../data/sampleMovies'
 import { fetchLanguageMovieCollection } from '../services/api'
+
+const movieKey = (movie) => `${movie.title}|${movie.year ?? movie.release_year ?? ''}`
 
 function MoviesPage() {
   const [searchParams] = useSearchParams()
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '')
   const [selectedGenre, setSelectedGenre] = useState('All')
   const [selectedCollectionId, setSelectedCollectionId] = useState(() => {
-    const language = (searchParams.get('q') || '').trim().toLowerCase()
-    return ['kannada', 'telugu', 'tamil', 'malayalam', 'english'].includes(language) ? language : 'imdb'
+    const query = (searchParams.get('q') || '').trim().toLowerCase()
+    if (['kannada', 'telugu', 'tamil', 'malayalam', 'english'].includes(query)) return query
+    return MOVIE_COLLECTIONS.find((collection) => collection.movies.some((movie) => movie.title.toLowerCase() === query))?.id || 'imdb'
   })
+  const [sort, setSort] = useState('curated')
+  const [savedOnly, setSavedOnly] = useState(false)
+  const [activeMovie, setActiveMovie] = useState(null)
+  const [savedMovies, setSavedMovies] = useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('cinehub-saved-movies') || '[]')
+      return Array.isArray(stored) ? stored.filter((movie) => movie?.title) : []
+    } catch { return [] }
+  })
+  useEffect(() => {
+    try { localStorage.setItem('cinehub-saved-movies', JSON.stringify(savedMovies)) } catch { /* Storage may be unavailable. */ }
+  }, [savedMovies])
+  const isSaved = (movie) => savedMovies.some((item) => movieKey(item) === movieKey(movie))
+  const toggleSaved = (movie) => setSavedMovies((current) => current.some((item) => movieKey(item) === movieKey(movie))
+    ? current.filter((item) => movieKey(item) !== movieKey(movie))
+    : [...current, movie])
   const [collections, setCollections] = useState(MOVIE_COLLECTIONS)
   const [collectionLoading, setCollectionLoading] = useState(false)
   const [collectionNotice, setCollectionNotice] = useState('')
@@ -20,18 +40,22 @@ function MoviesPage() {
 
   const filteredMovies = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
-    return selectedCollection.movies.filter((movie) => {
+    const results = (savedOnly ? savedMovies : selectedCollection.movies).filter((movie) => {
       const matchesGenre =
         selectedGenre === 'All' || movie.genre === selectedGenre
       const matchesQuery =
         !query ||
         movie.title.toLowerCase().includes(query) ||
-        movie.genre.toLowerCase().includes(query) ||
-        movie.language.toLowerCase().includes(query) ||
-        String(movie.year).includes(query)
+        String(movie.genre || '').toLowerCase().includes(query) ||
+        String(movie.language || '').toLowerCase().includes(query) ||
+        String(movie.year ?? movie.release_year ?? '').includes(query)
       return matchesGenre && matchesQuery
     })
-  }, [searchQuery, selectedGenre, selectedCollection])
+    if (sort === 'rating') results.sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0))
+    if (sort === 'year') results.sort((a, b) => Number(b.year ?? b.release_year ?? 0) - Number(a.year ?? a.release_year ?? 0))
+    if (sort === 'title') results.sort((a, b) => a.title.localeCompare(b.title))
+    return results
+  }, [searchQuery, selectedGenre, selectedCollection, savedOnly, savedMovies, sort])
 
   const handleResetFilters = () => {
     setSearchQuery('')
@@ -39,6 +63,7 @@ function MoviesPage() {
   }
 
   const handleCollectionChange = async (id) => {
+    setSavedOnly(false)
     setSelectedCollectionId(id)
     setSelectedGenre('All')
     setCollectionNotice('')
@@ -88,6 +113,21 @@ function MoviesPage() {
           </div>
         </div>
       </section>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6 lg:px-8">
+        <button type="button" onClick={() => { setSavedOnly((value) => !value); setSelectedGenre('All'); setSearchQuery('') }} aria-pressed={savedOnly}
+          className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold ${savedOnly ? 'border-rose-400/50 bg-rose-400/10 text-rose-300' : 'border-white/15 text-zinc-200 hover:bg-white/5'}`}>
+          <Heart className={`h-4 w-4 ${savedOnly ? 'fill-current' : ''}`} /> Saved movies ({savedMovies.length})
+        </button>
+        <label className="inline-flex items-center gap-2 text-sm text-zinc-300">
+          <ArrowDownUp className="h-4 w-4 text-amber-400" /> Sort
+          <select value={sort} onChange={(event) => setSort(event.target.value)} className="rounded-xl border border-white/15 bg-[#10131e] px-3 py-2.5 text-white">
+            <option value="curated">Curated order</option>
+            <option value="rating">Highest rated</option>
+            <option value="year">Newest first</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </label>
+      </div>
       <MovieGrid
         collections={collections}
         selectedCollectionId={selectedCollectionId}
@@ -99,7 +139,12 @@ function MoviesPage() {
         onResetFilters={handleResetFilters}
         collectionLoading={collectionLoading}
         collectionNotice={collectionNotice}
+        savedOnly={savedOnly}
+        onOpen={setActiveMovie}
+        onSave={toggleSaved}
+        isSaved={isSaved}
       />
+      {activeMovie && <MovieDetailsDialog movie={activeMovie} saved={isSaved(activeMovie)} onSave={toggleSaved} onClose={() => setActiveMovie(null)} />}
     </>
   )
 }

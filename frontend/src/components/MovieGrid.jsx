@@ -1,7 +1,7 @@
 import { Film, RotateCcw } from 'lucide-react'
 import MovieCard from './MovieCard'
 
-function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movies, searchQuery, selectedGenre, onGenreChange, onResetFilters, collectionLoading, collectionNotice }) {
+function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movies, searchQuery, selectedGenre, onGenreChange, onResetFilters, collectionLoading, collectionNotice, savedOnly = false, onOpen, onSave, isSaved }) {
   const selectedCollection = collections.find((collection) => collection.id === selectedCollectionId) || collections[0]
   const genres = ['All', ...new Set(selectedCollection.movies.map((movie) => movie.genre))]
   const isFiltered = searchQuery.trim() !== '' || selectedGenre !== 'All'
@@ -16,14 +16,14 @@ function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movi
             Indian Cinema · Curated Collections
           </div>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            {selectedCollection.label === 'IMDb Top 50' ? 'IMDb Top 50 Indian Movies' : `${selectedCollection.label} Movies`}
+            {savedOnly ? 'Saved movies' : selectedCollection.label === 'IMDb Top 50' ? 'IMDb Top 50 Indian Movies' : `${selectedCollection.label} Movies`}
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-            {selectedCollection.label === 'IMDb Top 50'
+            {savedOnly ? 'Your saved titles on this device.' : selectedCollection.label === 'IMDb Top 50'
               ? 'Browse the IMDb Top 50 Indian Movies snapshot. Choose a language collection below to explore more regional cinema.'
               : `Explore ${selectedCollection.movies.length} ${selectedCollection.label} titles, including popular classics and modern favorites.`}
           </p>
-          {selectedCollection.id === 'imdb' && (
+          {!savedOnly && selectedCollection.id === 'imdb' && (
             <a href="https://www.imdb.com/chart/top-indian-movies/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-xs font-medium text-amber-300 hover:text-amber-200">
               View current IMDb chart ↗
             </a>
@@ -31,7 +31,7 @@ function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movi
         </div>
       </div>
 
-      <div className="mt-8 flex flex-wrap gap-2 rounded-2xl border border-white/[0.08] bg-[#10131e] p-2">
+      {!savedOnly && <div className="mt-8 flex flex-wrap gap-2 rounded-2xl border border-white/[0.08] bg-[#10131e] p-2">
         {collections.map((collection) => {
           const active = collection.id === selectedCollectionId
           return (
@@ -41,7 +41,7 @@ function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movi
             </button>
           )
         })}
-      </div>
+      </div>}
 
       {(collectionLoading || collectionNotice) && (
         <div className={`mt-4 rounded-xl border px-4 py-3 text-sm ${collectionNotice.includes('To load 50') ? 'border-amber-400/20 bg-amber-400/[0.06] text-amber-100' : 'border-white/[0.08] bg-white/[0.03] text-zinc-300'}`} role="status">
@@ -50,7 +50,7 @@ function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movi
       )}
 
       {/* Genre filter pills */}
-      <div className="mt-5 flex flex-wrap gap-2">
+      {!savedOnly && <div className="mt-5 flex flex-wrap gap-2">
           {genres.map((genre) => {
             const active = selectedGenre === genre
             return (
@@ -68,7 +68,7 @@ function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movi
               </button>
             )
           })}
-      </div>
+      </div>}
 
       {/* Active filter hint */}
       {isFiltered && (
@@ -104,7 +104,7 @@ function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movi
       {movies.length > 0 ? (
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {movies.map((movie) => (
-            <MovieCard key={movie.id} movie={movie} />
+            <MovieCard key={`${movie.title}-${movie.year ?? movie.release_year}`} movie={movie} onOpen={onOpen} onSave={onSave} saved={isSaved?.(movie)} />
           ))}
         </div>
       ) : (
