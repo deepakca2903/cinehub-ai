@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import ComingSoonBanner from './components/ComingSoonBanner'
 import Footer from './components/Footer'
@@ -15,6 +16,8 @@ import ReviewsPage from './pages/ReviewsPage'
 import RegisterPage from './pages/RegisterPage'
 import VerifyOtpPage from './pages/VerifyOtpPage'
 
+const MovieDetailPage = lazy(() => import('./pages/MovieDetailPage'))
+
 function App() {
   return (
     <AuthProvider>
@@ -26,6 +29,7 @@ function App() {
               {/* Phase 1 Landing Page */}
               <Route path="/" element={<HomePage />} />
               <Route path="/movies" element={<MoviesPage />} />
+              <Route path="/movies/:movieKey" element={<Suspense fallback={<p className="p-8 text-zinc-300">Loading movie page…</p>}><MovieDetailPage /></Suspense>} />
 
               {/* Authentication Routes */}
               <Route path="/register" element={<RegisterPage />} />

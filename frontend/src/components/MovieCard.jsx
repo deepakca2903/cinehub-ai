@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Clock, Heart, Info, Sparkles, Star } from 'lucide-react'
 
 const DEFAULT_PALETTE = {
@@ -99,6 +100,7 @@ function MovieCard({
   aiReasonTitle = 'Why CineHub AI Picked This',
   accentVariant = 'amber',
   onOpen,
+  detailPath,
   onSave,
   saved = false,
 }) {
@@ -179,6 +181,7 @@ function MovieCard({
             {movie.title}
           </h3>
         </div>
+        {detailPath && <Link to={detailPath} aria-label={`Open ${movie.title} details`} className="absolute inset-0 z-20 rounded-t-2xl focus-visible:outline-2 focus-visible:outline-amber-400" />}
       </div>
 
       {/* Card metadata footer */}
@@ -212,11 +215,15 @@ function MovieCard({
             {movie.language || 'Language N/A'}
           </span>
         </div>
-        {onOpen && (
+        {(onOpen || detailPath) && (
           <div className="flex gap-2">
-            <button type="button" onClick={() => onOpen(movie)} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10">
-              <Info className="h-4 w-4" /> Details
-            </button>
+            {detailPath ? (
+              <Link to={detailPath} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10">
+                <Info className="h-4 w-4" /> Details
+              </Link>
+            ) : (
+              <button type="button" onClick={() => onOpen(movie)} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10"><Info className="h-4 w-4" /> Details</button>
+            )}
             {onSave && (
               <button type="button" onClick={() => onSave(movie)} aria-label={saved ? `Remove ${movie.title} from saved movies` : `Save ${movie.title}`} aria-pressed={saved} className={`rounded-lg border px-3 py-2 ${saved ? 'border-rose-400/40 bg-rose-400/10 text-rose-300' : 'border-white/10 text-zinc-400 hover:text-rose-300'}`}>
                 <Heart className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} />

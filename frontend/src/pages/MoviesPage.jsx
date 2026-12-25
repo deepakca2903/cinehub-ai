@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowDownUp, Heart, Search } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import MovieGrid from '../components/MovieGrid'
-import MovieDetailsDialog from '../components/MovieDetailsDialog'
 import { getBundledPoster, MOVIE_COLLECTIONS } from '../data/sampleMovies'
 import { fetchLanguageMovieCollection } from '../services/api'
 
@@ -19,7 +18,6 @@ function MoviesPage() {
   })
   const [sort, setSort] = useState('curated')
   const [savedOnly, setSavedOnly] = useState(false)
-  const [activeMovie, setActiveMovie] = useState(null)
   const [savedMovies, setSavedMovies] = useState(() => {
     try {
       const stored = JSON.parse(localStorage.getItem('cinehub-saved-movies') || '[]')
@@ -75,6 +73,7 @@ function MoviesPage() {
       const result = await fetchLanguageMovieCollection(id === 'kannada' ? 'kn' : id === 'telugu' ? 'te' : id === 'tamil' ? 'ta' : id === 'malayalam' ? 'ml' : 'en')
       const movies = result.movies.map((movie, index) => ({
         ...movie,
+        source: 'tmdb',
         poster_url: getBundledPoster(movie.title, movie.year ?? movie.release_year) || movie.poster_url,
         collection: target.label,
         badge: `${target.label} Pick`,
@@ -140,11 +139,9 @@ function MoviesPage() {
         collectionLoading={collectionLoading}
         collectionNotice={collectionNotice}
         savedOnly={savedOnly}
-        onOpen={setActiveMovie}
         onSave={toggleSaved}
         isSaved={isSaved}
       />
-      {activeMovie && <MovieDetailsDialog movie={activeMovie} saved={isSaved(activeMovie)} onSave={toggleSaved} onClose={() => setActiveMovie(null)} />}
     </>
   )
 }

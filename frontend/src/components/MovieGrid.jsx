@@ -1,5 +1,6 @@
 import { Film, RotateCcw } from 'lucide-react'
 import MovieCard from './MovieCard'
+import { movieDetailPath } from '../data/movieDetails'
 
 function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movies, searchQuery, selectedGenre, onGenreChange, onResetFilters, collectionLoading, collectionNotice, savedOnly = false, onOpen, onSave, isSaved }) {
   const selectedCollection = collections.find((collection) => collection.id === selectedCollectionId) || collections[0]
@@ -104,7 +105,7 @@ function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movi
       {movies.length > 0 ? (
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {movies.map((movie) => (
-            <MovieCard key={`${movie.title}-${movie.year ?? movie.release_year}`} movie={movie} onOpen={onOpen} onSave={onSave} saved={isSaved?.(movie)} />
+            <MovieCard key={`${movie.title}-${movie.year ?? movie.release_year}`} movie={movie} detailPath={movieDetailPath(movie)} onOpen={onOpen} onSave={onSave} saved={isSaved?.(movie)} />
           ))}
         </div>
       ) : (

@@ -241,6 +241,34 @@ def fetch_director_filmography(tmdb_person_id: int) -> list[dict[str, Any]]:
     return movies
 
 
+def fetch_movie_details(movie_id: int) -> dict[str, Any]:
+    """Return the public movie information used by the catalog detail page."""
+    data = _tmdb_get(f"/movie/{movie_id}", {"language": "en-US", "append_to_response": "credits"})
+    release_date = data.get("release_date") or ""
+    directors = [
+        person.get("name") for person in (data.get("credits") or {}).get("crew", [])
+        if person.get("job") == "Director" and person.get("name")
+    ]
+    cast = [
+        person.get("name") for person in (data.get("credits") or {}).get("cast", [])[:8]
+        if person.get("name")
+    ]
+    return {
+        "id": movie_id,
+        "source": "tmdb",
+        "title": data.get("title"),
+        "year": int(release_date[:4]) if release_date[:4].isdigit() else None,
+        "genre": ", ".join(item["name"] for item in data.get("genres", []) if item.get("name")),
+        "language": LANGUAGE_NAMES.get(data.get("original_language"), data.get("original_language")),
+        "rating": data.get("vote_average"),
+        "poster_url": build_image_url(data.get("poster_path")),
+        "description": data.get("overview"),
+        "duration_minutes": data.get("runtime"),
+        "directors": directors,
+        "cast": cast,
+    }
+
+
 def fetch_language_collection(language: str, limit: int = 50) -> list[dict[str, Any]]:
     """Return a cached, poster-backed regional movie collection from TMDB."""
     language_code = language.strip().lower()

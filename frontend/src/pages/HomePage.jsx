@@ -2,6 +2,7 @@ import { ArrowRight, Film, MessageSquareText, Sparkles, Ticket, TrendingUp } fro
 import { Link } from 'react-router-dom'
 import FeaturedSpotlight from '../components/FeaturedSpotlight'
 import { SAMPLE_MOVIES } from '../data/sampleMovies'
+import { movieDetailPath } from '../data/movieDetails'
 
 const picks = ['Kirik Party', 'Eega', 'Super Deluxe', 'Manjummel Boys', 'Interstellar'].map((title) => SAMPLE_MOVIES.find((movie) => movie.title === title)).filter(Boolean)
 
@@ -26,7 +27,7 @@ function HomePage() {
         </div>
         <div className="mt-5 flex snap-x gap-4 overflow-x-auto pb-3">
           {picks.map((movie) => (
-            <Link key={movie.id} to={`/movies?q=${encodeURIComponent(movie.title)}`} className="group w-36 shrink-0 snap-start sm:w-44">
+            <Link key={movie.id} to={movieDetailPath(movie)} className="group w-36 shrink-0 snap-start sm:w-44">
               <img src={movie.poster_url} alt="" loading="lazy" className="aspect-[2/3] w-full rounded-xl border border-white/10 object-cover transition group-hover:border-amber-400/60" />
               <h3 className="mt-2 font-semibold text-white">{movie.title}</h3>
               <p className="text-xs text-zinc-400">{movie.language} · {movie.year}</p>

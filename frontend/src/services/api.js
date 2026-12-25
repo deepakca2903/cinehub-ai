@@ -105,6 +105,11 @@ export async function fetchLanguageMovieCollection(language) {
   return response.data
 }
 
+export async function fetchTmdbMovieDetails(id) {
+  const response = await api.get(`/api/movies/tmdb/${id}`)
+  return response.data
+}
+
 /* -------------------------------------------------------------------------- */
 /* Authentication Endpoints                                                   */
 /* -------------------------------------------------------------------------- */

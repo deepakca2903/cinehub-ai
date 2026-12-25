@@ -6,6 +6,7 @@ from app.services.tmdb_service import (
     TMDBConfigError,
     TMDBServiceError,
     fetch_language_collection,
+    fetch_movie_details,
 )
 
 router = APIRouter(prefix="/api/movies", tags=["Movies"])
@@ -29,3 +30,14 @@ def get_movie_collection(
         "movies": movies,
         "source": "TMDB",
     }
+
+
+@router.get("/tmdb/{movie_id}")
+def get_tmdb_movie_details(movie_id: int) -> dict:
+    """Get a movie's full TMDB details for a shareable catalog page."""
+    try:
+        return fetch_movie_details(movie_id)
+    except TMDBConfigError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except TMDBServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc

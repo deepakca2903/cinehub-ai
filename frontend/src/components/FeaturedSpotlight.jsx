@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Compass, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SAMPLE_MOVIES } from '../data/sampleMovies'
+import { movieDetailPath } from '../data/movieDetails'
 
 const featuredTitles = ['Kantara', '12th Fail', 'Rangasthalam', '96', 'Premam', 'Interstellar']
 const featured = featuredTitles.map((title) => SAMPLE_MOVIES.find((movie) => movie.title === title)).filter(Boolean)
@@ -34,7 +35,7 @@ function FeaturedSpotlight() {
             Discover standout cinema from across India and beyond. Explore curated collections, from Kannada classics to international favorites.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link to={`/movies?q=${encodeURIComponent(movie.title)}`} className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 font-semibold text-zinc-950 transition hover:bg-amber-300">
+            <Link to={movieDetailPath(movie)} className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 font-semibold text-zinc-950 transition hover:bg-amber-300">
               Explore this movie <ArrowRight className="h-4 w-4" />
             </Link>
             <Link to="/movies" className="rounded-xl border border-white/20 bg-white/5 px-5 py-3 font-semibold text-white transition hover:bg-white/10">Browse catalog</Link>
