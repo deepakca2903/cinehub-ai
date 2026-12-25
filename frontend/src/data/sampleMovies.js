@@ -1,3 +1,6 @@
+import regionalTop50 from './regionalTop50.js'
+import regionalMovieMetadata from './regionalMovieMetadata.json'
+
 /**
  * Snapshot of the first 50 entries in IMDb's Top Rated Indian Movies chart.
  * Rankings and ratings can change; data is kept local for the home-page demo.
@@ -56,78 +59,6 @@ const IMDb_TOP_50 = [
   ['Khosla Ka Ghosla!', 2006, 'Comedy', 'Hindi', '8.2', 'https://www.impawards.com/intl/india/2006/posters/khosla_ka_ghosla.jpg'],
 ]
 
-// Additional Kannada favorites, including films by Rakshit Shetty, Duniya Soori, and Upendra.
-// Ratings are a display snapshot; these titles are not part of IMDb_TOP_50's chart ordering.
-const KANNADA_FEATURES = [
-  ['Kirik Party', 2016, 'Comedy', 'Kannada', '8.2', 'https://images.justwatch.com/poster/320343097/s718/kirik-party.jpg'],
-  ['Ulidavaru Kandanthe', 2014, 'Crime', 'Kannada', '8.3', 'https://media-cache.cinematerial.com/p/500x/8ng7ldvg/ulidavaru-kandanthe-indian-movie-poster.jpg?v=1474552434'],
-  ['Avane Srimannarayana', 2019, 'Adventure', 'Kannada', '7.8', 'https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak%3D/v3/t/assets/p17710840_p_v7_aa.jpg'],
-  ['Sapta Sagaradaache Ello: Side A', 2023, 'Romance', 'Kannada', '8.2', 'https://images.justwatch.com/poster/307466821/s718/saptha-sagaradaache-ello.jpg'],
-  ['Sapta Sagaradaache Ello: Side B', 2023, 'Romance', 'Kannada', '8.0', 'https://image.tmdb.org/t/p/w500/7DIsSaRDmmyDViTwfl9RqV9zQTn.jpg'],
-  ['Ricky', 2016, 'Thriller', 'Kannada', '7.1', 'https://images.moviebuff.com/329e84a6-071b-4527-90ba-36f61d07eb70?w=1000'],
-  ['Duniya', 2007, 'Drama', 'Kannada', '7.7'],
-  ['Jackie', 2010, 'Action', 'Kannada', '7.9', 'https://sund-images.sunnxt.com/13009/1000x1500_Jackie_13009_171090d9-77a6-4a2b-821a-d3b692dbca2b.jpg'],
-  ['Kaddipudi', 2013, 'Crime', 'Kannada', '7.6', 'https://metadata-static.plex.tv/c/gracenote/cda9f0d6e763b2efc280c891275587e2.jpg'],
-  ['Dodmane Hudga', 2016, 'Action', 'Kannada', '6.4', 'https://m.media-amazon.com/images/M/MV5BNjhhMzVmNjQtMWIyMS00MzRmLWE0OWEtNGE3M2FkNzg2YjlhXkEyXkFqcGc%40._V1_.jpg'],
-  ['Tagaru', 2018, 'Crime', 'Kannada', '7.9', 'https://image.tmdb.org/t/p/original/mHNJStSnww5slOg7HvYKbQ3jvkX.jpg'],
-  ['Popcorn Monkey Tiger', 2020, 'Crime', 'Kannada', '7.8', 'https://images.moviebuff.com/bc931afb-4a24-4860-a184-3b24a29a11fe?w=1000'],
-  ['Bad Manners', 2023, 'Action', 'Kannada', '6.0', 'https://sund-images.sunnxt.com/192218/1000x1500_BadManners_192218_4b16dd58-6823-4aae-9339-cceab661568d.jpg'],
-  ['Upendra', 1999, 'Thriller', 'Kannada', '8.8', 'https://image.tmdb.org/t/p/original/1ZINEcYPJp8XOlsw2emyFuKgEOb.jpg'],
-  ['Om', 1995, 'Crime', 'Kannada', '8.9'],
-  ['A', 1998, 'Drama', 'Kannada', '8.0', 'https://a.ltrbxd.com/resized/film-poster/1/5/0/0/0/1/150001-a-0-600-0-900-crop.jpg?v=1743b3f37a'],
-  ['Super', 2010, 'Thriller', 'Kannada', '7.5', 'https://sund-images.sunnxt.com/17455/1000x1500_Super_17455_39c16430-d2ec-42cb-a450-9f53901c9059.jpg'],
-  ['Uppi 2', 2015, 'Thriller', 'Kannada', '7.6', 'https://images.moviebuff.com/b7ba0d85-e4ce-4176-92c3-e755849e9e3c?w=600'],
-  ['Godhi Banna Sadharana Mykattu', 2016, 'Drama', 'Kannada', '8.6', 'https://images.justwatch.com/poster/321263443/s718/godhi-banna-sadharana-mykattu.jpg'],
-  ['RangiTaranga', 2015, 'Mystery', 'Kannada', '8.2', 'https://sund-images.sunnxt.com/105589/500x750_RangiTaranga_105589_0f9d134b-6f1c-49eb-ad78-0a7f0a4bc5bb.jpg'],
-  ['Kantara', 2022, 'Action', 'Kannada', '8.2', 'https://m.media-amazon.com/images/M/MV5BNjQyNGI5OWEtZjI1Yy00NDVjLWE4MTAtMzRlNzU1NzM2OGVkXkEyXkFqcGdeQXVyMTA1NzEzOTU1._V1_.jpg'],
-  ['Lucia', 2013, 'Thriller', 'Kannada', '8.3', 'https://images.moviebuff.com/9ee6dc4b-77ba-4cc7-8cdb-720cac668b72?w=1000'],
-  ['Mungaru Male', 2006, 'Romance', 'Kannada', '8.1', 'https://assets.gqindia.com/photos/67c06b288dcf5ec39be73574/master/w_1600%2Cc_limit/Mungaru-Male1.jpg'],
-  ['Gaalipata', 2008, 'Comedy', 'Kannada', '7.9'],
-  ['Dia', 2020, 'Romance', 'Kannada', '8.0', 'https://images.moviebuff.com/fafe4f58-2807-4598-8cbf-ab981aae1c56?w=1000'],
-  ['Bell Bottom', 2019, 'Mystery', 'Kannada', '8.1', 'https://images.moviebuff.com/ad71e9c1-ed59-4124-873c-49ccf2cd365a?w=1000'],
-  ['U-Turn', 2016, 'Thriller', 'Kannada', '8.0', 'https://www.impawards.com/intl/india/2016/posters/u_turn_ver24_xlg.jpg'],
-  ['Thithi', 2015, 'Drama', 'Kannada', '8.1'],
-]
-
-const TELUGU_FEATURES = [
-  ['Rangasthalam', 2018, 'Drama', 'Telugu', '8.2'],
-  ['Mahanati', 2018, 'Biography', 'Telugu', '8.4'],
-  ['Eega', 2012, 'Fantasy', 'Telugu', '7.7'],
-  ['Baahubali 2: The Conclusion', 2017, 'Action', 'Telugu', '8.2'],
-  ['Arjun Reddy', 2017, 'Romance', 'Telugu', '7.9'],
-  ['Pelli Choopulu', 2016, 'Romance', 'Telugu', '8.2'],
-  ['Agent Sai Srinivasa Athreya', 2019, 'Mystery', 'Telugu', '8.3'],
-  ['Kshanam', 2016, 'Thriller', 'Telugu', '8.2'],
-  ['Mathu Vadalara', 2019, 'Comedy', 'Telugu', '8.2'],
-  ['Vedam', 2010, 'Drama', 'Telugu', '8.1'],
-]
-
-const TAMIL_FEATURES = [
-  ['Super Deluxe', 2019, 'Drama', 'Tamil', '8.2'],
-  ['Vikram Vedha', 2017, 'Crime', 'Tamil', '8.2'],
-  ['Vaaranam Aayiram', 2008, 'Romance', 'Tamil', '8.2'],
-  ['Jigarthanda', 2014, 'Crime', 'Tamil', '8.2'],
-  ['Kaaka Muttai', 2014, 'Comedy', 'Tamil', '8.3'],
-  ['Peranbu', 2018, 'Drama', 'Tamil', '8.7'],
-  ['Karnan', 2021, 'Action', 'Tamil', '8.0'],
-  ['Mandela', 2021, 'Comedy', 'Tamil', '8.4'],
-  ['Aruvi', 2016, 'Drama', 'Tamil', '8.4'],
-  ['Paruthiveeran', 2007, 'Romance', 'Tamil', '8.2'],
-]
-
-const MALAYALAM_FEATURES = [
-  ['Premam', 2015, 'Romance', 'Malayalam', '8.3'],
-  ['Maheshinte Prathikaaram', 2016, 'Comedy', 'Malayalam', '8.3'],
-  ['Angamaly Diaries', 2017, 'Crime', 'Malayalam', '7.9'],
-  ['Ee.Ma.Yau.', 2018, 'Drama', 'Malayalam', '8.0'],
-  ['Ayyappanum Koshiyum', 2020, 'Action', 'Malayalam', '8.0'],
-  ['Joji', 2021, 'Crime', 'Malayalam', '7.8'],
-  ['Sudani from Nigeria', 2018, 'Comedy', 'Malayalam', '8.2'],
-  ['Thondimuthalum Driksakshiyum', 2017, 'Drama', 'Malayalam', '8.0'],
-  ['Premalu', 2024, 'Romance', 'Malayalam', '7.9'],
-  ['Manjummel Boys', 2024, 'Thriller', 'Malayalam', '8.2'],
-]
-
 const ENGLISH_FEATURES = [
   ['The Shawshank Redemption', 1994, 'Drama', 'English', '9.3'],
   ['The Godfather', 1972, 'Crime', 'English', '9.2'],
@@ -160,7 +91,7 @@ const toMovies = (rows, collection, badgePrefix, idOffset) => rows.map(
     genre,
     language,
     rating,
-    poster_url: `/posters/${idOffset + index + 1}.jpg`,
+    poster_url: poster_url || `/posters/${idOffset + index + 1}.jpg`,
     collection,
     badge: badgePrefix === 'IMDb' ? `IMDb #${index + 1}` : badgePrefix,
     palette: PALETTES[(idOffset + index) % PALETTES.length],
@@ -168,13 +99,30 @@ const toMovies = (rows, collection, badgePrefix, idOffset) => rows.map(
   }),
 )
 
+const toRegionalMovies = (rows, language, collection, idOffset) => toMovies(
+  rows.map(([title, fallbackRating], index) => {
+    const metadata = regionalMovieMetadata[String(idOffset + index + 1)] || {}
+    return [
+      title,
+      metadata.year ?? null,
+      'Drama',
+      language,
+      String(metadata.rating ?? fallbackRating),
+      metadata.posterUrl ?? null,
+    ]
+  }),
+  collection,
+  'IMDb',
+  idOffset,
+)
+
 export const MOVIE_COLLECTIONS = [
   { id: 'imdb', label: 'IMDb Top 50', movies: toMovies(IMDb_TOP_50, 'IMDb Top 50', 'IMDb', 0) },
-  { id: 'kannada', label: 'Kannada', movies: toMovies(KANNADA_FEATURES, 'Kannada', 'Kannada Cinema', IMDb_TOP_50.length) },
-  { id: 'telugu', label: 'Telugu', movies: toMovies(TELUGU_FEATURES, 'Telugu', 'Telugu Cinema', IMDb_TOP_50.length + KANNADA_FEATURES.length) },
-  { id: 'tamil', label: 'Tamil', movies: toMovies(TAMIL_FEATURES, 'Tamil', 'Tamil Cinema', IMDb_TOP_50.length + KANNADA_FEATURES.length + TELUGU_FEATURES.length) },
-  { id: 'malayalam', label: 'Malayalam', movies: toMovies(MALAYALAM_FEATURES, 'Malayalam', 'Malayalam Cinema', IMDb_TOP_50.length + KANNADA_FEATURES.length + TELUGU_FEATURES.length + TAMIL_FEATURES.length) },
-  { id: 'english', label: 'English', movies: toMovies(ENGLISH_FEATURES, 'English', 'English Cinema', IMDb_TOP_50.length + KANNADA_FEATURES.length + TELUGU_FEATURES.length + TAMIL_FEATURES.length + MALAYALAM_FEATURES.length) },
+  { id: 'kannada', label: 'Kannada IMDb Top 50', movies: toRegionalMovies(regionalTop50.kannada, 'Kannada', 'Kannada IMDb Top 50', 50) },
+  { id: 'telugu', label: 'Telugu IMDb Top 50', movies: toRegionalMovies(regionalTop50.telugu, 'Telugu', 'Telugu IMDb Top 50', 100) },
+  { id: 'tamil', label: 'Tamil IMDb Top 50', movies: toRegionalMovies(regionalTop50.tamil, 'Tamil', 'Tamil IMDb Top 50', 150) },
+  { id: 'malayalam', label: 'Malayalam IMDb Top 50', movies: toRegionalMovies(regionalTop50.malayalam, 'Malayalam', 'Malayalam IMDb Top 50', 200) },
+  { id: 'english', label: 'English', movies: toMovies(ENGLISH_FEATURES, 'English', 'English Cinema', 250) },
 ]
 
 export const SAMPLE_MOVIES = MOVIE_COLLECTIONS.flatMap((collection) => collection.movies)

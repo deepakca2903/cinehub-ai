@@ -2,6 +2,14 @@ import { Film, RotateCcw } from 'lucide-react'
 import MovieCard from './MovieCard'
 import { movieDetailPath } from '../data/movieDetails'
 
+const imdbCollectionLinks = {
+  imdb: 'https://www.imdb.com/chart/top-indian-movies/',
+  kannada: 'https://www.imdb.com/list/ls544774215/',
+  telugu: 'https://www.imdb.com/india/top-rated-telugu-movies/',
+  tamil: 'https://www.imdb.com/india/top-rated-tamil-movies/',
+  malayalam: 'https://www.imdb.com/india/top-rated-malayalam-movies/?sort=us',
+}
+
 function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movies, searchQuery, selectedGenre, onGenreChange, onResetFilters, collectionLoading, collectionNotice, savedOnly = false, onOpen, onSave, isSaved }) {
   const selectedCollection = collections.find((collection) => collection.id === selectedCollectionId) || collections[0]
   const genres = ['All', ...new Set(selectedCollection.movies.map((movie) => movie.genre))]
@@ -24,9 +32,9 @@ function MovieGrid({ collections, selectedCollectionId, onCollectionChange, movi
               ? 'Browse the IMDb Top 50 Indian Movies snapshot. Choose a language collection below to explore more regional cinema.'
               : `Explore ${selectedCollection.movies.length} ${selectedCollection.label} titles, including popular classics and modern favorites.`}
           </p>
-          {!savedOnly && selectedCollection.id === 'imdb' && (
-            <a href="https://www.imdb.com/chart/top-indian-movies/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-xs font-medium text-amber-300 hover:text-amber-200">
-              View current IMDb chart ↗
+          {!savedOnly && imdbCollectionLinks[selectedCollection.id] && (
+            <a href={imdbCollectionLinks[selectedCollection.id]} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-xs font-medium text-amber-300 hover:text-amber-200">
+              {selectedCollection.id === 'kannada' ? 'View IMDb Kannada community list ↗' : 'View IMDb chart ↗'}
             </a>
           )}
         </div>
